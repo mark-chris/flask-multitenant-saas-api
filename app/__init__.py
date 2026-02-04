@@ -36,11 +36,15 @@ def create_app(config_name=None):
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
     os.makedirs(app.config['TEMP_FOLDER'], exist_ok=True)
 
-    # Register blueprints (will add later)
+    # Register blueprints
     from app.auth import auth_bp
     from app.files import files_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(files_bp, url_prefix='/files')
+
+    # Register CLI commands
+    from app import cli
+    cli.init_app(app)
 
     return app
