@@ -1,62 +1,43 @@
 import os
-from datetime import timedelta
 from dotenv import load_dotenv
 
 load_dotenv()
 
-
 class Config:
-    """Base configuration class"""
-    # Flask settings
-    SECRET_KEY = os.getenv('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
-
-    # Database settings
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///app.db')
+    """Base configuration"""
+    SECRET_KEY = os.environ.get('FLASK_SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///app.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # File upload settings
-    MAX_CONTENT_LENGTH = int(os.getenv('MAX_CONTENT_LENGTH', 52428800))  # 50MB default
-    UPLOAD_FOLDER = os.getenv('UPLOAD_FOLDER', '/app/uploads')
-    TEMP_FOLDER = os.getenv('TEMP_FOLDER', '/tmp/uploads')
-    ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'doc', 'docx', 'xls', 'xlsx'}
+    MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 52428800))  # 50MB
+    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', 'uploads')
+    TEMP_FOLDER = os.environ.get('TEMP_FOLDER', '/tmp/uploads')
 
     # Session settings
-    SESSION_TYPE = 'redis'
+    SESSION_TYPE = 'filesystem'
     SESSION_PERMANENT = True
-    PERMANENT_SESSION_LIFETIME = timedelta(hours=24)
-    SESSION_COOKIE_SECURE = True
+    PERMANENT_SESSION_LIFETIME = 86400  # 24 hours
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
 
     # Celery settings
-    CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://redis:6379/0')
-    CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', 'redis://redis:6379/0')
-    CELERY_TASK_SERIALIZER = 'json'
-    CELERY_RESULT_SERIALIZER = 'json'
-    CELERY_ACCEPT_CONTENT = ['json']
-    CELERY_TIMEZONE = 'UTC'
-    CELERY_ENABLE_UTC = True
+    CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL') or 'redis://localhost:6379/0'
+    CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND') or 'redis://localhost:6379/0'
 
     # Rate limiting
-    RATELIMIT_STORAGE_URL = os.getenv('CELERY_BROKER_URL', 'redis://redis:6379/0')
-
+    RATELIMIT_STORAGE_URL = os.environ.get('CELERY_BROKER_URL') or 'redis://localhost:6379/0'
 
 class DevelopmentConfig(Config):
     """Development configuration"""
     DEBUG = True
-    TESTING = False
-    SESSION_COOKIE_SECURE = False  # Allow non-HTTPS in development
-
+    SESSION_COOKIE_SECURE = False
 
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
-    TESTING = False
-    # Ensure secure cookies in production
     SESSION_COOKIE_SECURE = True
 
-
-# Configuration dictionary
 config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
