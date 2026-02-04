@@ -1,6 +1,4 @@
 from celery import Celery
-from app import create_app, db
-from app.models import File
 from datetime import datetime
 import os
 import hashlib
@@ -8,14 +6,11 @@ import magic
 import logging
 import shutil
 
-# Create Celery instance
+# Create Celery instance with config from environment
 celery = Celery(__name__)
-
-# Configure Celery from Flask config
-flask_app = create_app()
 celery.conf.update(
-    broker_url=flask_app.config['CELERY_BROKER_URL'],
-    result_backend=flask_app.config['CELERY_RESULT_BACKEND'],
+    broker_url=os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0'),
+    result_backend=os.environ.get('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0'),
     task_serializer='json',
     accept_content=['json'],
     result_serializer='json',
@@ -38,6 +33,12 @@ def process_file(self, file_id):
     5. Update database record
     6. Clean up temporary file
     """
+    # Import inside task to avoid circular imports
+    from app import create_app, db
+    from app.models import File
+
+    flask_app = create_app()
+
     with flask_app.app_context():
         try:
             # Load file record

@@ -12,7 +12,7 @@ class Config:
     # File upload settings
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 52428800))  # 50MB
     UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', 'uploads')
-    TEMP_FOLDER = os.environ.get('TEMP_FOLDER', '/tmp/uploads')
+    TEMP_FOLDER = os.environ.get('TEMP_FOLDER', 'uploads/temp')
 
     # Session settings
     SESSION_TYPE = 'filesystem'
